@@ -1,0 +1,15 @@
+- name: Install authorized keys
+  ansible.builtin.authorized_key:
+    user: "{{ u.username }}"
+    key: "{{ item }}"
+    state: present
+    manage_dir: true
+  loop: "{{ u.ssh_keys | default([]) }}"
+  loop_control:
+    loop_var: item
+  when: u.state | default('present') == 'present' and (u.ssh_keys | default([]) | length > 0)
+  with_items: "{{ users | default([]) }}"
+  vars:
+    u: "{{ item }}"
+  tags: [ssh]
+

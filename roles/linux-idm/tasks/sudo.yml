@@ -1,0 +1,32 @@
+- name: Ensure sudoers.d directory exists
+  ansible.builtin.file:
+    path: "{{ linux_idm.sudo_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Create sudo rule for users with sudo.enabled
+  ansible.builtin.template:
+    src: sudoers-user.j2
+    dest: "{{ linux_idm.sudo_dir }}/{{ u.username }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+  loop: "{{ users | default([]) }}"
+  loop_control:
+    loop_var: u
+  when: u.state | default('present') == 'present' and u.sudo.enabled | default(false)
+  tags: [sudo]
+
+- name: Remove sudo rule for users without sudo or absent
+  ansible.builtin.file:
+    path: "{{ linux_idm.sudo_dir }}/{{ u.username }}"
+    state: absent
+  loop: "{{ users | default([]) }}"
+  loop_control:
+    loop_var: u
+  when: u.state | default('present') == 'absent' or not (u.sudo.enabled | default(false))
+  tags: [sudo]
+

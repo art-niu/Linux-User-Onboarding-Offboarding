@@ -1,0 +1,3 @@
+# Managed by Ansible – {{ ansible_managed | default('do not edit') }}
+{{ u.username }} ALL=(ALL){{ ' NOPASSWD:' if u.sudo.nopasswd | default(true) else ':' }} {{ (u.sudo.cmds | default(['ALL'])) | join(',') }}
+

@@ -1,0 +1,48 @@
+# Archive BEFORE deletion (if requested and user is absent but home still exists)
+- name: Stat home for absent users
+  ansible.builtin.stat:
+    path: "{{ u.home | default('/home/' + u.username) }}"
+  register: _home_stat
+  loop: "{{ users | default([]) }}"
+  loop_control: { loop_var: u }
+  when: u.state | default('present') == 'absent' and u.archive_home is defined
+  tags: [offboard]
+
+- name: Archive home
+  ansible.builtin.archive:
+    path: "{{ u.home | default('/home/' + u.username) }}/"
+    dest: "{{ u.archive_home }}"
+    format: gz
+    mode: "{{ linux_idm.archive_mode }}"
+    owner: "{{ linux_idm.archive_owner }}"
+    group: "{{ linux_idm.archive_group }}"
+    remove: false
+  loop: "{{ users | default([]) }}"
+  loop_control: { loop_var: u }
+  when:
+    - u.state | default('present') == 'absent'
+    - u.archive_home is defined
+    - _home_stat.results is defined
+    - _home_stat.results[loop.index0].stat.exists
+  tags: [offboard]
+
+- name: Remove user accounts (and optionally their home/mail)
+  ansible.builtin.user:
+    name: "{{ u.username }}"
+    state: absent
+    remove: "{{ u.remove_home | default(false) }}"
+    force: true
+  loop: "{{ users | default([]) }}"
+  loop_control: { loop_var: u }
+  when: u.state | default('present') == 'absent'
+  tags: [offboard]
+
+- name: Ensure sudoers file removed for absent users
+  ansible.builtin.file:
+    path: "{{ linux_idm.sudo_dir }}/{{ u.username }}"
+    state: absent
+  loop: "{{ users | default([]) }}"
+  loop_control: { loop_var: u }
+  when: u.state | default('present') == 'absent'
+  tags: [offboard]
+

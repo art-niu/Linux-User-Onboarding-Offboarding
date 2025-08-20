@@ -1,0 +1,19 @@
+- name: Create / remove groups
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    gid: "{{ item.gid | default(omit) }}"
+    state: "{{ item.state | default('present') }}"
+  loop: "{{ groups | default([]) }}"
+  tags: [groups]
+
+- name: Optionally enforce group membership (for groups you control)
+  when: item.manage_members | default(true)
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    state: present
+    members: "{{ item.members | default([]) }}"
+    # If exclusive true, Ansible will make membership match exactly
+    exclusive: "{{ item.exclusive | default(false) }}"
+  loop: "{{ groups | default([]) }}"
+  tags: [groups]
+

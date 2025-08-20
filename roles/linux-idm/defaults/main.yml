@@ -1,0 +1,9 @@
+# Sensible defaults
+linux_idm:
+  sudo_dir: /etc/sudoers.d
+  archive_mode: "0640"
+  archive_owner: root
+  archive_group: root
+  # When true, convert ISO-like dates in user.expires to epoch automatically
+  allow_iso_expiry: true
+

@@ -1,0 +1,39 @@
+# Define users you want present or absent.
+# Add "state: absent" to offboard safely, with optional archive of home.
+users:
+  - username: atx
+    name: "Art Tx"
+    uid: 1008
+    primary_group: devops       # must exist (or will be created via groups.yml)
+    groups: [wheel, docker]     # supplementary groups
+    append: true                # append to supp groups instead of replacing
+    home: /home/atx
+    shell: /bin/bash
+    state: present
+    create_home: true
+    system: false
+    password_lock: false        # lock account without removing
+    # Accept either epoch seconds or an ISO date string:
+    expires: "2026-12-31"
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3... user@laptop"
+    sudo:
+      enabled: true
+      # NOPASSWD or require a password:
+      nopasswd: true
+      # Optional extra rules:
+      cmds: ["ALL"]
+
+  - username: jsmith
+    name: "John Smith"
+    uid: 1010
+    primary_group: interns
+    groups: []
+    home: /home/jsmith
+    shell: /bin/bash
+    state: absent
+    # Archive before removal:
+    archive_home: /var/archive/home/jsmith-{{ ansible_date_time.iso8601_basic }}.tgz
+    remove_home: true
+    remove_mail: true
+

@@ -1,0 +1,15 @@
+- name: Ensure groups are managed first
+  import_tasks: groups.yml
+
+- name: Ensure users (onboard, modify, lock/unlock)
+  import_tasks: users.yml
+
+- name: Manage sudo rules for users
+  import_tasks: sudo.yml
+
+- name: Manage SSH authorized keys for present users
+  import_tasks: ssh.yml
+
+- name: Handle offboarding (archive, remove, cleanup)
+  import_tasks: offboard.yml
+

@@ -1,0 +1,38 @@
+- name: Normalize expiry to epoch seconds when ISO date is provided
+  vars:
+    iso: "{{ u.expires | default(omit) }}"
+  set_fact:
+    _expiry_epoch: "{{ (iso | to_datetime('%Y-%m-%d', strict=False)).timestamp() | int }}"
+  when:
+    - linux_idm.allow_iso_expiry
+    - u.state | default('present') == 'present'
+    - u.expires is defined
+    - (u.expires | string) is not match('^\\d+$')
+  loop: "{{ users | default([]) }}"
+  loop_control:
+    loop_var: u
+
+- name: Manage users (present)
+  ansible.builtin.user:
+    name: "{{ u.username }}"
+    uid: "{{ u.uid | default(omit) }}"
+    comment: "{{ u.name | default(omit) }}"
+    group: "{{ u.primary_group | default(omit) }}"
+    groups: "{{ (u.groups | default([])) | join(',') if (u.groups is defined) else omit }}"
+    append: "{{ u.append | default(false) }}"
+    home: "{{ u.home | default(omit) }}"
+    shell: "{{ u.shell | default('/bin/bash') }}"
+    create_home: "{{ u.create_home | default(true) }}"
+    system: "{{ u.system | default(false) }}"
+    password_lock: "{{ u.password_lock | default(omit) }}"
+    expires: >-
+      {{ (u.expires
+          if (u.expires is defined and (u.expires | string) is match('^\\d+$'))
+          else (_expiry_epoch | default(omit))) }}
+    state: present
+  loop: "{{ users | default([]) }}"
+  loop_control:
+    loop_var: u
+  when: u.state | default('present') == 'present'
+  tags: [users]
+

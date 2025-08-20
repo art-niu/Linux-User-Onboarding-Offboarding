@@ -1,0 +1,20 @@
+# Define POSIX groups & (optionally) their members.
+# "state: present|absent" allows you to retire groups cleanly.
+groups:
+  - name: devops
+    gid: 2001
+    state: present
+    members: [atx, ouyuan]
+    # Set exclusive: true to make group membership exactly match "members"
+    exclusive: false
+
+  - name: admin
+    gid: 10
+    state: present
+    # Do not manage members of OS critical groups by default
+    manage_members: false
+
+  - name: interns
+    gid: 2002
+    state: absent
+
